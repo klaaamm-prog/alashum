@@ -91,9 +91,8 @@ h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
 
   <div class="err" id="err" hidden></div>
 
-  <section><h2>المؤشر العام والبترول</h2><div class="cards" id="g-sa"></div></section>
+  <section><h2>المؤشر العام والبترول والسوق الأمريكي</h2><div class="cards" id="g-sa"></div></section>
   <section><h2>أسهمي</h2><div class="cards" id="g-mine"></div></section>
-  <section><h2>السوق الأمريكي</h2><div class="cards" id="g-us"></div></section>
   <section><h2>الذهب</h2><div class="cards" id="g-com"></div></section>
 
   <p class="foot">الأسعار من TradingView. أسعار السوق السعودية متأخرة 15 دقيقة، والمؤشرات الأمريكية والبترول متأخرة 10 إلى 15 دقيقة، والذهب مباشر تقريباً، وكل بطاقة تذكر مدة تأخيرها. تتحدث الصفحة تلقائياً كل دقيقة ما دامت مفتوحة. عند إغلاق السوق يظهر سعر الإغلاق. ليست توصية استثمارية.<br>هذه الصفحة تعرض أسعاراً فقط: لا تطلب أي بيانات شخصية أو كلمات مرور، ولا تحفظ شيئاً على جهازك.</p>
@@ -104,6 +103,7 @@ const REFRESH_MS = 60 * 1000;
 const ITEMS = [
   {sym:"TADAWUL:TASI", group:"sa",   name:"المؤشر العام (تاسي)", code:"TASI", unit:"نقطة", showVol:true},
   {sym:"ICEEUR:BRN1!", group:"sa",   name:"خام برنت",  code:"Brent", unit:"دولار/برميل"},
+  {sym:"SP:SPX",       group:"sa",   name:"السوق الأمريكي (S&P 500)", code:"SPX", unit:"نقطة"},
   {sym:"TADAWUL:1111", group:"mine", name:"مجموعة تداول السعودية القابضة", code:"1111", unit:"ر.س"},
   {sym:"TADAWUL:9597", group:"mine", name:"الليف العالمية للخدمات البيئية", code:"9597", unit:"ر.س · نمو"},
   {sym:"TADAWUL:9557", group:"mine", name:"إدارات للاتصالات وتقنية المعلومات", code:"9557", unit:"ر.س · نمو"},
@@ -116,7 +116,6 @@ const ITEMS = [
   {sym:"TADAWUL:7010", group:"mine", name:"الاتصالات السعودية (STC)",      code:"7010", unit:"ر.س"},
   {sym:"TADAWUL:4326", group:"mine", name:"دار الماجد العقارية",           code:"4326", unit:"ر.س"},
   {sym:"TVC:GOLD",     group:"com",  name:"الذهب", code:"XAU", unit:"دولار/أونصة"},
-  {sym:"SP:SPX",       group:"us",   name:"S&P 500", code:"SPX", unit:"نقطة"},
 ];
 const FIELDS = "close,change,change_abs,open,high,low,volume,current_session,update_mode";
 const $ = id => document.getElementById(id);
