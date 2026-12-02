@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://scanner.tradingview.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="صفحة شخصية لعرض أسعار أسهم السوق السعودية والبترول والذهب. تعرض أسعاراً فقط ولا تطلب أي بيانات.">
+<meta name="robots" content="noindex">
+<title>Khalid Alsaad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#0b1014; --panel:#121a20; --panel-2:#18222a; --line:#24313b;
+  --fg:#e4ebef; --muted:#8a9aa6; --accent:#3fb6c9;
+  --up:#2fbf71; --up-bg:rgba(47,191,113,.13); --down:#ef5350; --down-bg:rgba(239,83,80,.13); --flat:#9aa7b1;
+  --font-ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --font-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --emblem:#2fae6a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root{
+  --bg:#eef2f4; --panel:#ffffff; --panel-2:#f4f7f8; --line:#d8e0e5;
+  --fg:#14202a; --muted:#5c6c78; --accent:#0e7f92;
+  --up:#13834a; --up-bg:rgba(19,131,74,.1); --down:#c62828; --down-bg:rgba(198,40,40,.09); --flat:#6b7883;
+  --emblem:#006c35;
+  color-scheme:light;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:14px;line-height:1.5}
+.wrap{max-width:1280px;margin-inline:auto;padding:18px max(16px,2vw) 28px;display:flex;flex-direction:column;gap:20px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+
+header{display:flex;flex-direction:column;align-items:center;gap:12px}
+h1{margin:0;font-size:24px;font-weight:700;text-align:center}
+header .bar{justify-content:center}
+.timebox{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 22px;text-align:center}
+.clock{display:flex;align-items:baseline;gap:8px}
+.clock #clock{font-size:30px;font-weight:600;letter-spacing:.04em}
+.clock #ampm{font-size:16px;font-weight:600;color:var(--muted)}
+.clock24{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:-2px}
+.date{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:15px;font-weight:600}
+.date .lbl{font-size:11px;font-weight:600;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:13px;color:var(--muted)}
+.bar b{color:var(--fg);font-weight:600}
+.btn{font:inherit;font-size:13px;font-weight:600;background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:6px 14px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;width:120px}
+.progress i{display:block;height:100%;background:var(--accent);width:0}
+.err{font-size:13px;color:var(--down);background:var(--down-bg);border-radius:6px;padding:8px 12px}
+
+section{display:flex;flex-direction:column;gap:8px}
+h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;transition:background .8s}
+.card.flash-up{background:var(--up-bg)} .card.flash-down{background:var(--down-bg)}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .n{font-weight:600;font-size:15px;line-height:1.35}
+.card .code{font-size:11px;color:var(--muted)}
+.pill{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.pill.open{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}
+.price{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.price .v{font-size:28px;font-weight:600;line-height:1.1}
+.price .c{font-size:14px;font-weight:600;padding:2px 8px;border-radius:5px}
+.price .c.up{background:var(--up-bg)} .price .c.down{background:var(--down-bg)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.foot{font-size:12px;color:var(--muted);max-width:85ch}
+.foot a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 dir="ltr" lang="en">Khalid Alsaad</h1>
+    <div class="bar">
+      <span>آخر تحديث <b class="num" id="updated">—</b></span>
+      <span>التحديث القادم بعد <b class="num" id="next">1:00</b></span>
+      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+      <button class="btn" id="refresh" type="button">تحديث الآن</button>
+    </div>
+    <div class="timebox">
+      <div class="clock" aria-label="الساعة بتوقيت الرياض"><span class="num" id="clock">--:--:--</span> <span id="ampm"></span></div>
+      <div class="clock24 num" id="clock24" aria-label="الساعة بنظام 24 ساعة">--:--:--</div>
+      <div class="date" aria-label="التاريخ الميلادي"><span id="greg">—</span></div>
+      <div class="date" aria-label="التاريخ الهجري"><span id="hijri">—</span></div>
+    </div>
+  </header>
+
+  <div class="err" id="err" hidden></div>
+
+  <section><h2>المؤشر العام والبترول</h2><div class="cards" id="g-sa"></div></section>
+  <section><h2>أسهمي</h2><div class="cards" id="g-mine"></div></section>
+  <section><h2>السوق الأمريكي</h2><div class="cards" id="g-us"></div></section>
+  <section><h2>الذهب</h2><div class="cards" id="g-com"></div></section>
+
+  <p class="foot">الأسعار من TradingView. أسعار السوق السعودية متأخرة 15 دقيقة، والمؤشرات الأمريكية والبترول متأخرة 10 إلى 15 دقيقة، والذهب مباشر تقريباً، وكل بطاقة تذكر مدة تأخيرها. تتحدث الصفحة تلقائياً كل دقيقة ما دامت مفتوحة. عند إغلاق السوق يظهر سعر الإغلاق. ليست توصية استثمارية.<br>هذه الصفحة تعرض أسعاراً فقط: لا تطلب أي بيانات شخصية أو كلمات مرور، ولا تحفظ شيئاً على جهازك.</p>
+</div>
+
+<script>
+const REFRESH_MS = 60 * 1000;
+const ITEMS = [
+  {sym:"TADAWUL:TASI", group:"sa",   name:"المؤشر العام (تاسي)", code:"TASI", unit:"نقطة", showVol:true},
+  {sym:"ICEEUR:BRN1!", group:"sa",   name:"خام برنت",  code:"Brent", unit:"دولار/برميل"},
+  {sym:"TADAWUL:1111", group:"mine", name:"مجموعة تداول السعودية القابضة", code:"1111", unit:"ر.س"},
+  {sym:"TADAWUL:9597", group:"mine", name:"الليف العالمية للخدمات البيئية", code:"9597", unit:"ر.س · نمو"},
+  {sym:"TADAWUL:9557", group:"mine", name:"إدارات للاتصالات وتقنية المعلومات", code:"9557", unit:"ر.س · نمو"},
+  {sym:"TADAWUL:4300", group:"mine", name:"دار الأركان للتطوير العقاري",   code:"4300", unit:"ر.س"},
+  {sym:"TADAWUL:2010", group:"mine", name:"سابك",                          code:"2010", unit:"ر.س"},
+  {sym:"TADAWUL:1120", group:"mine", name:"مصرف الراجحي",                  code:"1120", unit:"ر.س"},
+  {sym:"TADAWUL:2222", group:"mine", name:"أرامكو السعودية",               code:"2222", unit:"ر.س"},
+  {sym:"TADAWUL:1180", group:"mine", name:"البنك الأهلي السعودي",          code:"1180", unit:"ر.س"},
+  {sym:"TADAWUL:5110", group:"mine", name:"السعودية للكهرباء",             code:"5110", unit:"ر.س"},
+  {sym:"TADAWUL:7010", group:"mine", name:"الاتصالات السعودية (STC)",      code:"7010", unit:"ر.س"},
+  {sym:"TADAWUL:4326", group:"mine", name:"دار الماجد العقارية",           code:"4326", unit:"ر.س"},
+  {sym:"TVC:GOLD",     group:"com",  name:"الذهب", code:"XAU", unit:"دولار/أونصة"},
+  {sym:"SP:SPX",       group:"us",   name:"S&P 500", code:"SPX", unit:"نقطة"},
+];
+const FIELDS = "close,change,change_abs,open,high,low,volume,current_session,update_mode";
+const $ = id => document.getElementById(id);
+const fmt = (v, d=2) => v==null ? "—" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const cls = v => v > 1e-9 ? "up" : v < -1e-9 ? "down" : "flat";
+const delayTxt = m => /delayed_streaming_(\d+)/.test(m||"") ? "متأخر " + (+RegExp.$1/60) + " د" : (m==="streaming" ? "مباشر" : "");
+const sessionTxt = s => s==="market" ? ["مفتوح", true] : s==="premarket"||s==="pre_market" ? ["ما قبل الافتتاح", false] : s==="postmarket"||s==="post_market" ? ["ما بعد الإغلاق", false] : ["مغلق", false];
+
+const els = {}, last = {};
+ITEMS.forEach(it => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.innerHTML = `<div class="top"><div><div class="n"></div><div class="code"><span class="num">${it.code}</span> · ${it.unit}</div></div><span class="pill">…</span></div>
+    <div class="price"><span class="v num">—</span><span class="c num flat">—</span></div>
+    <div class="meta"><span class="hl"></span><span class="dl"></span></div>${it.showVol ? '<div class="meta"><span class="vol"></span></div><div class="meta"><span class="val">القيمة المتداولة: —</span></div>' : ''}`;
+  c.querySelector(".n").textContent = it.name;
+  $("g-" + it.group).appendChild(c);
+  els[it.sym] = c;
+});
+
+async function fetchOne(it){
+  const url = "https://scanner.tradingview.com/symbol?symbol=" + encodeURIComponent(it.sym) + "&fields=" + FIELDS;
+  const r = await fetch(url, {cache:"no-store"});
+  if (!r.ok) throw new Error(it.sym + " " + r.status);
+  return r.json();
+}
+
+function paint(it, q){
+  const c = els[it.sym], dp = q.close >= 1000 ? 2 : 2;
+  const k = cls(q.change_abs);
+  c.querySelector(".v").textContent = fmt(q.close, dp);
+  const ce = c.querySelector(".c");
+  ce.className = "c num " + k;
+  ce.textContent = (q.change_abs > 0 ? "+" : "") + fmt(q.change_abs, dp) + "  (" + (q.change > 0 ? "+" : "") + fmt(q.change) + "%)";
+  c.querySelector(".hl").innerHTML = `الأعلى <span class="num">${fmt(q.high,dp)}</span> · الأدنى <span class="num">${fmt(q.low,dp)}</span>`;
+  c.querySelector(".dl").textContent = delayTxt(q.update_mode);
+  if (it.showVol) c.querySelector(".vol").innerHTML = q.volume == null ? "حجم التداول: —" : `حجم التداول: <span class="num">${fmt(q.volume/1e6)}</span> مليون سهم`;
+  const [st, open] = sessionTxt(q.current_session);
+  const p = c.querySelector(".pill"); p.textContent = open ? "السوق مفتوح" : (st === "مغلق" ? "سعر الإغلاق" : st); p.classList.toggle("open", open);
+  const prev = last[it.sym];
+  if (prev != null && prev !== q.close){
+    c.classList.remove("flash-up","flash-down"); void c.offsetWidth;
+    c.classList.add(q.close > prev ? "flash-up" : "flash-down");
+    setTimeout(() => c.classList.remove("flash-up","flash-down"), 1500);
+  }
+  last[it.sym] = q.close;
+}
+
+// Main-market traded value: sum of every TADAWUL stock's traded value, excluding Nomu (9xxx codes)
+async function fetchTradedValue(){
+  const body = JSON.stringify({filter:[{left:"exchange",operation:"equal",right:"TADAWUL"},{left:"type",operation:"equal",right:"stock"}],columns:["name","Value.Traded"],range:[0,1000]});
+  const r = await fetch("https://scanner.tradingview.com/ksa/scan", {method:"POST", body, headers:{"Content-Type":"text/plain"}, cache:"no-store"});
+  if (!r.ok) throw new Error("scan " + r.status);
+  const j = await r.json();
+  let sum = 0;
+  j.data.forEach(d => { if (!/^9\d{3}$/.test(d.d[0]) && d.d[1]) sum += d.d[1]; });
+  return sum;
+}
+function paintTradedValue(){
+  const tasi = ITEMS.find(i => i.showVol); if (!tasi) return;
+  const el = els[tasi.sym].querySelector(".val");
+  fetchTradedValue().then(v => { el.innerHTML = `القيمة المتداولة: <span class="num">${fmt(v/1e9)}</span> مليار ريال`; }).catch(() => {});
+}
+
+let nextAt = 0, busy = false;
+async function refresh(){
+  if (busy) return; busy = true; $("refresh").disabled = true;
+  paintTradedValue();
+  const results = await Promise.allSettled(ITEMS.map(fetchOne));
+  const failed = [];
+  results.forEach((r, i) => r.status === "fulfilled" ? paint(ITEMS[i], r.value) : failed.push(ITEMS[i].name));
+  $("updated").textContent = new Date().toLocaleTimeString("en-GB");
+  if (failed.length === ITEMS.length){ $("err").hidden = false; $("err").textContent = "تعذّر جلب الأسعار. تأكد من اتصال الإنترنت، وستحاول الصفحة مرة أخرى تلقائياً."; }
+  else if (failed.length){ $("err").hidden = false; $("err").textContent = "تعذّر تحديث: " + failed.join("، ") + ". ستحاول الصفحة مرة أخرى في التحديث القادم."; }
+  else $("err").hidden = true;
+  nextAt = Date.now() + REFRESH_MS;
+  busy = false; $("refresh").disabled = false;
+}
+function tick(){
+  const left = Math.max(0, nextAt - Date.now());
+  $("next").textContent = Math.floor(left/60000) + ":" + String(Math.floor(left/1000)%60).padStart(2,"0");
+  $("prog").style.width = (100 - left/REFRESH_MS*100) + "%";
+  if (left === 0 && !busy) refresh();
+}
+$("refresh").onclick = refresh;
+refresh();
+setInterval(tick, 1000);
+
+// 12-hour digital clock, Riyadh time
+function clock(){
+  const p = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Riyadh",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  $("clock").textContent = g("hour") + ":" + g("minute") + ":" + g("second");
+  $("ampm").textContent = g("dayPeriod").toUpperCase() === "AM" ? "صباحاً" : "مساءً";
+  const now = new Date();
+  $("clock24").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(now);
+  const dmy = cal => {
+    const q = new Intl.DateTimeFormat("en-US-u-ca-" + cal + "-nu-latn",{timeZone:"Asia/Riyadh",day:"numeric",month:"numeric",year:"numeric"}).formatToParts(now);
+    const v = t => q.find(x => x.type === t).value.replace(/\D/g,"");
+    // written year/month/day so that, in the RTL page, the day shows on the right and the year on the left
+    return v("year") + "/" + v("month") + "/" + v("day");
+  };
+  const wd = new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",weekday:"long"}).format(now);
+  $("greg").textContent = wd + "، " + dmy("gregory") + " م";
+  $("hijri").textContent = dmy("islamic-umalqura") + " هـ";
+}
+clock();
+setInterval(clock, 1000);
+</script>
+</body>
+</html>
